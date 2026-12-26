@@ -1,0 +1,88 @@
+{
+  "last_success_utc": "2026-12-26T15:09:14+00:00",
+  "ripe_snapshot_utc": "2026-12-26T08:00:00+00:00",
+  "ripe_snapshots_utc": {
+    "AS21928": "2026-12-26T08:00:00+00:00",
+    "AS6167": "2026-12-26T08:00:00+00:00",
+    "AS22394": "2026-12-26T08:00:00+00:00",
+    "AS20057": "2026-12-26T08:00:00+00:00"
+  },
+  "carrier_asns": {
+    "tmobile": [
+      21928
+    ],
+    "verizon": [
+      6167,
+      22394
+    ],
+    "att": [
+      20057
+    ]
+  },
+  "sources": [
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS21928",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS6167",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS22394",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS20057",
+    "https://cdn.uptimerobot.com/api/IPv4andIPv6.txt",
+    "https://cdn.uptimerobot.com/api/IPv4.txt"
+  ],
+  "feeds": {
+    "tmobile-ipv4.txt": {
+      "entries": 19,
+      "addresses": "13130752",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "2fddcce6c40e7625cf41690275444f2d92b720b4d3a218c2316e1e4da6f4eae0"
+    },
+    "tmobile-ipv6.txt": {
+      "entries": 4,
+      "addresses": "1267709837593390518326263808000",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "24dc96fc779117c3d97f05454380d7cec864a0c2130895eb12cafed0c95faa89"
+    },
+    "verizon-ipv4.txt": {
+      "entries": 71,
+      "addresses": "30392064",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "996073289ce685fb17b8c846f08ee61cdedb267e6c7efea25273023ee1c0ce27"
+    },
+    "verizon-ipv6.txt": {
+      "entries": 5,
+      "addresses": "1981323032876251129976048320512",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "0753594af6b9dd49fa516c7194fbcedb81aec6438352cf0c1741c7c3446da535"
+    },
+    "att-ipv4.txt": {
+      "entries": 122,
+      "addresses": "3981312",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "2623d62b42547f87b786d5a7eeba01bdf957f402407662b9b497e59ffa4d7fe5"
+    },
+    "att-ipv6.txt": {
+      "entries": 30,
+      "addresses": "57520690497264056132519854080",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "ac9852efc41992f1c2eb265bfdae860db10cfb5b2f1978400947113cbebb8f17"
+    },
+    "uptimerobot-ipv4.txt": {
+      "entries": 103,
+      "addresses": "103",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "6055b41b5a8e5ed0999a915b4cd3a2d71ef0a58fd3622e156d95358f1902fde2"
+    },
+    "uptimerobot-ipv6.txt": {
+      "entries": 103,
+      "addresses": "103",
+      "added_addresses": "0",
+      "removed_addresses": "0",
+      "sha256": "2ad708be9040f84666116c533047cfab9ae88bb4cdaf5820e47c9ead013f33e9"
+    }
+  }
+}
