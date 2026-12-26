@@ -61,7 +61,7 @@ At **Diagnostics > Tables**, inspect the aliases before applying firewall restri
 
 ### Scope WAN rules to OpenVPN only
 
-At **VPN > OpenVPN > Servers**, determine the listener port, transport protocol, address family, and bound interface. UDP 1194 is an example only. Do not change the listener or authentication just for this project.
+At **VPN > OpenVPN > Servers**, determine the listener port, transport protocol, address family, and bound interface. UDP/1194 and custom TCP/53 are examples only. Do not change the listener or authentication just for this project. For an existing TCP/53 listener, set the WAN pass and optional block rules to TCP with destination port 53, source port Any and the actual listener address. Use a UptimeRobot Port (TCP) monitor on port 53, not a DNS monitor. Check for DNS Resolver/Forwarder conflicts on the same WAN address and preserve LAN DNS; do not open UDP/53 or expose a DNS resolver. A nonstandard port is not an authentication control. See the [custom TCP/53 example and precautions](PFSENSE-SETUP.md#custom-openvpn-listener-example-tcp53).
 
 Under **Firewall > Rules > WAN**, create these rules (top to bottom), before broader matching passes. Use actual listener port, protocol, and destination (usually WAN address; use the appropriate virtual IP if applicable).
 

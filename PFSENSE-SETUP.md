@@ -7,7 +7,7 @@ Use the published IPv4/IPv6 feeds to limit access to the existing OpenVPN listen
 ## 1. Before making changes
 
 - In **Diagnostics > Backup & Restore**, download a current configuration backup and store it privately.
-- In **VPN > OpenVPN > Servers**, identify the existing server's transport (TCP or UDP), listening port, address family and bound interface/destination IP. This guide uses UDP/1194 on the WAN address only as an example. Do not change the server's protocol or port to match the example.
+- In **VPN > OpenVPN > Servers**, identify the existing server's transport (TCP or UDP), listening port, address family and bound interface/destination IP. This guide includes both UDP/1194 and custom TCP/53 WAN listener examples. Do not change the server's protocol or port to match the example.
 - In **Firewall > Rules > WAN**, locate the existing unrestricted OpenVPN pass rule. Do not disable it until the new aliases contain valid data.
 - Check whether the service is accessible on IPv6 or multiple WANs. If it is, apply equivalent restrictions for those interfaces/address families.
 - Confirm the [Update VPN allowlists workflow](https://github.com/crash101g/pfsense-vpn-allowlists/actions/workflows/update-allowlists.yml) has a recent successful run, and inspect [feed freshness](https://github.com/crash101g/pfsense-vpn-allowlists/blob/main/feeds/status.json).
@@ -102,6 +102,25 @@ After verifying the new aliases, disable (rather than delete) the previous unres
 
 **Do not change the OpenVPN tab's tunnel-side rules** just to filter the outer WAN connection.
 
+### Custom OpenVPN listener example: TCP/53
+
+For an existing OpenVPN server listening on TCP port 53 on the IPv4 WAN address, use the same aliases and rule order as above, but select **TCP** and destination port **53** (enter the numeric port if the GUI labels it DNS). Do not create both sets of rules unless you actually operate both listeners.
+
+| Order | Action | Family | Protocol | Source address/alias | Source port | Destination | Destination port |
+| ---: | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Pass | IPv4 | TCP | TMOBILE_IPV4 | Any | WAN address | 53 |
+| 2 (optional) | Pass | IPv4 | TCP | VERIZON_IPV4 | Any | WAN address | 53 |
+| 3 (optional) | Pass | IPv4 | TCP | ATT_IPV4 | Any | WAN address | 53 |
+| 4 | Pass | IPv4 | TCP | UPTIMEROBOT_IPV4 | Any | WAN address | 53 |
+| 5 | Block | IPv4 | TCP | Any | Any | WAN address | 53 |
+
+- Verify the existing listener in **VPN > OpenVPN > Servers**; the client profile must also use TCP and destination port 53. Keep authentication and TLS protections intact.
+- TCP/53 is normally used by DNS. Check **Services > DNS Resolver** and **Services > DNS Forwarder** (and any other DNS service or port forward) for a conflicting listener on the same WAN IP and port, including wildcard bindings. Verify the actual listening sockets in **Diagnostics > Command Prompt** using `sockstat -4 -6 -l` if needed. Preserve DNS service for LAN/VPN clients and do not expose a public DNS resolver. Resolve any conflict before changing rules.
+- Limit these rules to inbound TCP/53 on the actual OpenVPN listener address. Do not also allow UDP/53, create a general WAN DNS exception, or block TCP/53 on LAN interfaces as part of this procedure.
+- In UptimeRobot, use a **Port (TCP) monitor**, custom port **53**, and the existing public WAN hostname or IP. Keep the desired 15-minute interval if available on your plan. Do not use a DNS monitor for OpenVPN.
+- If the listener is reachable over IPv6, repeat the rules with the IPv6 aliases and correct listener address; otherwise do not add new IPv6 passes.
+- A nonstandard OpenVPN port may reduce incidental scanning of the usual VPN port, but it is not authentication or a substitute for patching. TCP/53 does not make OpenVPN traffic DNS; some networks may block or inspect it.
+
 ## 6. Test and confirm monitoring
 
 - [ ] T-Mobile / US Mobile Light Speed: disable Wi-Fi and Tailscale on the phone, use cellular data, connect with OpenVPN, and verify access to the intended internal service.
@@ -113,7 +132,7 @@ After verifying the new aliases, disable (rather than delete) the previous unres
 - [ ] Review **Diagnostics > States** if old connections survive the rule change. Remove only matching OpenVPN states as needed; this disconnects active tunnels. Do not reset all firewall states.
 - [ ] Recheck the alias tables after the next daily refresh.
 
-A TCP listener check is not an authenticated tunnel test. UDP probes may be silently dropped by a functioning TLS-crypt-protected server. Preserve TLS protections. UptimeRobot reachability is a useful combined home-WAN/service signal but cannot distinguish every ISP, power, DNS or firewall failure.
+For custom TCP/53, verify the monitor checks TCP port 53 and test a real OpenVPN connection from a permitted cellular network. A TCP listener check is not an authenticated tunnel test and cannot prove that the responding service is OpenVPN. UDP probes may be silently dropped by a functioning TLS-crypt-protected server. Preserve TLS protections. UptimeRobot reachability is a useful combined home-WAN/service signal but cannot distinguish every ISP, power, DNS or firewall failure.
 
 ## 7. Ongoing operation and failure recovery
 
@@ -132,3 +151,6 @@ Tailscale, other outbound VPNs, and the existing UptimeRobot 15-minute polling s
 - [Netgate: Alias configuration](https://docs.netgate.com/pfsense/en/latest/firewall/aliases-config.html)
 - [Netgate: OpenVPN firewall rules](https://docs.netgate.com/pfsense/en/latest/vpn/openvpn/firewall-rules.html)
 - [Netgate: VPNs and firewall rules](https://docs.netgate.com/pfsense/en/latest/vpn/firewall-rules.html)
+
+- [Netgate: DNS Resolver configuration and listener settings](https://docs.netgate.com/pfsense/en/latest/services/dns/resolver-config.html)
+- [UptimeRobot: Creating a Port (TCP) monitor](https://help.uptimerobot.com/en/articles/11358364-how-to-create-your-first-monitor-on-uptimerobot-quick-setup-guide)
