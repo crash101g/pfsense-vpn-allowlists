@@ -1,0 +1,62 @@
+name: Update VPN allowlists
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vpn-allowlist-publish
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Check out trusted default branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run offline tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Fetch and validate all sources
+        run: python3 scripts/update_feeds.py
+      - name: Publish validated lists and success timestamp
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- feeds/tmobile-ipv4.txt feeds/tmobile-ipv6.txt feeds/verizon-ipv4.txt feeds/verizon-ipv6.txt feeds/att-ipv4.txt feeds/att-ipv6.txt feeds/uptimerobot-ipv4.txt feeds/uptimerobot-ipv6.txt feeds/status.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh VPN allowlists and validation status'
+          git push origin HEAD
+  notify:
+    needs: update
+    if: always() && needs.update.result == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open one incident issue (if not already open)
+        shell: bash
+        run: |
+          set -euo pipefail
+          title='VPN allowlist update failed'
+          existing="$(gh issue list --state open --limit 100 --json title,number --jq '.[] | select(.title == "VPN allowlist update failed") | .number')"
+          if [[ -z "$existing" ]]; then
+            gh issue create --title "$title" --body "Automatic allowlist refresh failed. Inspect $RUN_URL. The scheduled job does not push unvalidated lists. Check the last successful update in feeds/status.json, investigate source changes or workflow permissions, then rerun. Close this issue after recovery."
+          else
+            echo "An open incident already exists: $existing"
+          fi
