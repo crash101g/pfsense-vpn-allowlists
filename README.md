@@ -1,10 +1,12 @@
 # pfsense-vpn-allowlists
 
+**Already using this repository? Follow the [step-by-step pfSense setup guide](PFSENSE-SETUP.md) for live feed URLs, WAN rule examples, monitoring, and verification.**
+
 Native pfSense URL Table allowlists for inbound OpenVPN connections from T-Mobile USA (AS21928), Verizon Wireless-associated networks (AS6167 and AS22394), AT&T Mobility (AS20057) and UptimeRobot monitoring nodes. No pfBlockerNG, additional firewall packages, custom pfSense scripts, or additional containers required.
 
-**Start here:** The eight initial feeds are populated with actual validated source data retrieved December 26, 2026. Run the workflow successfully before using the URLs. This project has not been published, connected to your GitHub account, or applied to pfSense.
+**Start here:** The eight initial feeds are populated with actual validated source data retrieved December 26, 2026. Run the workflow successfully before using the URLs. This repository is published at https://github.com/crash101g/pfsense-vpn-allowlists. No changes have been made to a pfSense firewall.
 
-## 1. Publish to your own GitHub repository
+## 1. Publish a separate copy (optional)
 
 1. Extract the ZIP, including the hidden `.github` folder.
 2. Create an **empty public** GitHub repository called `pfsense-vpn-allowlists`. Do not initialize it with a README, license, or gitignore if using the commands below.
@@ -14,11 +16,11 @@ Native pfSense URL Table allowlists for inbound OpenVPN connections from T-Mobil
    git init -b main
    git add .
    git commit -m "Initialize validated VPN allowlists"
-   git remote add origin https://github.com/YOUR_USERNAME/pfsense-vpn-allowlists.git
+   git remote add origin https://github.com/crash101g/pfsense-vpn-allowlists.git
    git push -u origin main
    ```
 
-   Substitute your actual GitHub username. Alternatively use GitHub Desktop with the extracted folder; ensure hidden workflow files are included.
+   For a separate copy, substitute your own GitHub username. Alternatively use GitHub Desktop with the extracted folder; ensure hidden workflow files are included.
 4. In the repository, check **Settings > Actions > General**. Enable Actions and allow the official checkout action. The update job explicitly requests `contents: write`; the notification job requests only `issues: write`. No personal access token or extra secrets should be necessary. Organization restrictions or branch protection can prevent the write: do not weaken an organization-wide security policy; use a separately governed publishing branch/repository if needed. This version publishes to the default branch.
 5. In **Settings > General**, ensure Issues are enabled for incident creation. In your personal GitHub **Settings > Notifications**, enable Actions workflow notifications (failed workflows only, if desired, with email/web selected). Watch the repo for issues or subscribe to incident issues. No external notification provider is configured.
 6. In **Actions > Update VPN allowlists > Run workflow**, select the default branch and run it. Verify a green run, eight valid feed files, and a current UTC timestamp in `feeds/status.json`. If imported as a fork, enable scheduled workflows explicitly.
@@ -40,14 +42,14 @@ Replace YOUR_USERNAME and main if your default branch is different:
 
 | Alias name | URL |
 |---|---|
-| TMOBILE_IPV4 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/tmobile-ipv4.txt` |
-| VERIZON_IPV4 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/verizon-ipv4.txt` |
-| ATT_IPV4 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/att-ipv4.txt` |
-| UPTIMEROBOT_IPV4 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/uptimerobot-ipv4.txt` |
-| TMOBILE_IPV6 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/tmobile-ipv6.txt` |
-| VERIZON_IPV6 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/verizon-ipv6.txt` |
-| ATT_IPV6 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/att-ipv6.txt` |
-| UPTIMEROBOT_IPV6 | `https://raw.githubusercontent.com/YOUR_USERNAME/pfsense-vpn-allowlists/main/feeds/uptimerobot-ipv6.txt` |
+| TMOBILE_IPV4 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/tmobile-ipv4.txt` |
+| VERIZON_IPV4 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/verizon-ipv4.txt` |
+| ATT_IPV4 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/att-ipv4.txt` |
+| UPTIMEROBOT_IPV4 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/uptimerobot-ipv4.txt` |
+| TMOBILE_IPV6 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/tmobile-ipv6.txt` |
+| VERIZON_IPV6 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/verizon-ipv6.txt` |
+| ATT_IPV6 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/att-ipv6.txt` |
+| UPTIMEROBOT_IPV6 | `https://raw.githubusercontent.com/crash101g/pfsense-vpn-allowlists/main/feeds/uptimerobot-ipv6.txt` |
 
 The Verizon and AT&T aliases are optional: only use them in pass rules if you want those carrier networks to reach OpenVPN. Adding a public feed or alias alone does not change firewall access. Enabling either carrier expands the trusted source IP coverage; keep the minimum required for your devices.
 
